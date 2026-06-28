@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mis Películas Favoritas 🎬</title>
+    <title>Cartelera de Películas Favoritas</title>
     <style>
         body {
             background-color: #0d1117;
@@ -74,7 +74,7 @@
             font-size: 1.1rem;
             color: #c9d1d9;
             font-weight: 600;
-            text-transform: capitalize; /* Muestra cada palabra con la inicial en mayúscula */
+            text-transform: capitalize; 
         }
 
         @media (max-width: 600px) {
@@ -101,7 +101,7 @@
     </main>
 
     <script>
-        // ⚠️ PEGA AQUÍ TU TOKEN DE LECTURA (Es el texto larguísimo que empieza con "eyJ...")
+        // PEGA AQUÍ TU TOKEN DE LECTURA
         const TMDB_READ_TOKEN = "PEGA_AQUÍ_TU_TOKEN";
 
         const movies = [
@@ -130,12 +130,10 @@
             "Breaking Bad", "Peaky Blinders", "The Last Of Us", "Black Mirror"
         ];
 
-        // ORDENAR LA LISTA ALFABÉTICAMENTE DE LA 'A' A LA 'Z'
         movies.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 
         const grid = document.getElementById('movie-grid');
 
-        // Función para capitalizar la primera letra de cada palabra en JavaScript
         function capitalizeWords(str) {
             return str.replace(/\b\w/g, char => char.toUpperCase());
         }
@@ -150,7 +148,7 @@
             };
 
             for (const movie of movies) {
-                // Formateamos el título para que tenga iniciales mayúsculas
+
                 const formattedMovie = capitalizeWords(movie);
 
                 try {
