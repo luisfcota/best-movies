@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Películas Favoritas 🎬</title>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: linear-gradient(to bottom, #161b22, #0d1117);
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 2px solid #e50914;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .movie-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .movie-card {
+            background-color: #161b22;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 10px 25px rgba(229, 9, 20, 0.3);
+        }
+
+        .movie-card img {
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            border-bottom: 3px solid #e50914;
+            background-color: #0d1117;
+        }
+
+        .movie-info {
+            padding: 15px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .movie-info h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #c9d1d9;
+            font-weight: 600;
+            text-transform: capitalize; /* Muestra cada palabra con la inicial en mayúscula */
+        }
+
+        @media (max-width: 600px) {
+            .movie-container {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                padding: 20px;
+                gap: 15px;
+            }
+            header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Películas Favoritas 🎬</h1>
+    </header>
+
+    <main>
+        <div class="movie-container" id="movie-grid">
+        </div>
+    </main>
+
+    <script>
+        // ⚠️ PEGA AQUÍ TU TOKEN DE LECTURA (Es el texto larguísimo que empieza con "eyJ...")
+        const TMDB_READ_TOKEN = "PEGA_AQUÍ_TU_TOKEN";
+
+        const movies = [
+            "La naranja mecánica", "The Shining", "Los 8 más odiados", "Fear and loathing in las Vegas",
+            "Blow", "From dusk till dawn", "Django", "Pulp fiction", "Bastardos sin gloria",
+            "Once Upon a Time in Hollywood", "The irishman", "Casino", "Goodfellas", "Aliados",
+            "Black mass", "The Wolf of Wall Street", "Shutter island", "Fury", "Los Siete Pecados Capitales", "Snatch",
+            "Benjamín Button", "Taxi driver", "The godfather", "Heat", "Animales nocturnos",
+            "Donnie Darko", "Prisoners", "Fight club", "Historia Americana X", "007",
+            "American Gangster", "Training day", "Naufrago", "Catch me if you can", "Forrest Gump",
+            "The revenant", "Memento", "Enemy", "American psycho", "The Blair witch", "Trainspotting",
+            "Ciudad de dios", "Sin nombre", "Manos sucias", "La piel que habito", "The Gentlemen",
+            "Jaws", "Matrix", "El Señor de los Anillos", "1917", "Y tu mamá también",
+            "8 Mile", "The lighthouse", "Red social", "Into the wild", "Silence of the lambs",
+            "300", "Shot Caller", "En busca de la felicidad", "Los infiltrados", "El señor de la guerra",
+            "Match point", "Gone girl", "Limitless", "War of the Worlds", "Eternal sunshine of the spotless mind",
+            "Mente indomable", "Propuesta indecente", "Big fish", "La teoría del todo", "Intouchables",
+            "We are your friends", "Infidelidad", "Soy leyenda", "Guasón", "Man on a ledge",
+            "Secretos íntimos", "Star Is born", "Straight outta Compton", "Inquebrantable",
+            "Hambre de poder", "Focus", "Batman", "Meet joe black", "Sospecha mortal",
+            "La chica del dragon tatuado", "Los santos de la mafia", "Barbarian", "Marty Supreme",
+            "Ex machina", "Codigo de familia", "Zodiaco", "Hannibal", "Shawshank redemption",
+            "Interestelar", "Troya", "Apocalypto", "Dallas buyers club", "Blade runner 2049",
+            "Belly", "Sicario", "Den of thieves", "Aguas profundas", "Codigo enigma",
+            "Un camino a casa", "Super dark times", "Get Rich Or Die Tryin", "John Wick",
+            "Breaking Bad", "Peaky Blinders", "The Last Of Us", "Black Mirror"
+        ];
+
+        // ORDENAR LA LISTA ALFABÉTICAMENTE DE LA 'A' A LA 'Z'
+        movies.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+        const grid = document.getElementById('movie-grid');
+
+        // Función para capitalizar la primera letra de cada palabra en JavaScript
+        function capitalizeWords(str) {
+            return str.replace(/\b\w/g, char => char.toUpperCase());
+        }
+
+        async function fetchMoviePosters() {
+            const options = {
+                method: 'GET',
+                headers: {
+                    accept: 'application/json',
+                    Authorization: `Bearer ${TMDB_READ_TOKEN}`
+                }
+            };
+
+            for (const movie of movies) {
+                // Formateamos el título para que tenga iniciales mayúsculas
+                const formattedMovie = capitalizeWords(movie);
+
+                try {
+                    const response = await fetch(`https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(formattedMovie)}&include_adult=false&language=es-MX`, options);
+                    const data = await response.json();
+                    
+                    let posterUrl = `https://placehold.co/300x450/21262d/ffffff?text=${encodeURIComponent(formattedMovie)}`;
+                    
+                    if (data.results && data.results.length > 0) {
+                        const movieData = data.results[0];
+                        if (movieData.poster_path) {
+                            posterUrl = `https://image.tmdb.org/t/p/w500${movieData.poster_path}`;
+                        }
+                    }
+
+                    const card = document.createElement('div');
+                    card.className = 'movie-card';
+                    card.innerHTML = `
+                        <img src="${posterUrl}" alt="Póster de ${formattedMovie}" loading="lazy">
+                        <div class="movie-info">
+                            <h3>${formattedMovie}</h3>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+
+                } catch (error) {
+                    console.error(`Error al cargar la película: ${formattedMovie}`, error);
+                }
+            }
+        }
+
+        fetchMoviePosters();
+    </script>
+</body>
+</html>
